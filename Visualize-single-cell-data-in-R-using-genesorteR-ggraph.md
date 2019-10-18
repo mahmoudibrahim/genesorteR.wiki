@@ -86,28 +86,29 @@ hvg = names(which(apply(pv$adjpval, 1, function(x) any(x < 0.05))))
 
 #calculate cluster correlations based on highly variable genes
 pc = genesorteR::plotCorrelationHeat(sg, markers = hvg, outs = TRUE)$corr
+
+#set diagonal entries to 0 (network lingo: no self-loops)
+diag(pc) = 0
+
+#set negative entries to 0 (if two clusters' correlation is below 0.1, they are not connected. You can experiment with different cutoffs.)
+pc[pc < 0.1] = 0
 ```
 
 The `plotCorrelationHeat()` function will produce a heatmap like the one below showing the relationships between the cell clusters. We will now convert this matrix to a graph (for all practical purposes here, "graph" means "network").
 
 
-
-```R
-#set diagonal entries to 0 (network lingo: no self-loops)
-diag(pc) = 0
-
-#set negative entries to 0 (if two clusters's correlation is below 0.1, they are not connected. You can experiment with different cutoffs.)
-pc[pc < 0.1] = 0
-```
-The matrix stored in `pc` is essentially a weighted [adjacency matrix](https://en.wikipedia.org/wiki/Adjacency_matrix), which defines a graph/network. We will need this as input to igraph and ggraph in Step Three.
+![Single cell cluster correlation network](https://dl.dropboxusercontent.com/s/wawa15msqe9pfh3/correlation_heatmap.png?dl=0)
 
 # Step Three: Visualize the Correlation Network
 
-We will convert pc into an igraph object, since ggraph understands igraph objects. Then we will use ggraph to layout and plot the network. ggraph works with [ggplot](https://ggplot2.tidyverse.org/)-like syntax.
+The matrix stored in `pc` is essentially a weighted [adjacency matrix](https://en.wikipedia.org/wiki/Adjacency_matrix), which defines a graph/network. We will need this as input to igraph and ggraph in Step Three.
+
+We will convert `pc` into an igraph object, since ggraph understands igraph objects. Then we will use ggraph to layout and plot the network. ggraph works with [ggplot](https://ggplot2.tidyverse.org/)-like syntax.
 
 ```R
 library(igraph)
 library(ggraph)
+
 
 #creat an igraph network object from the weighted adjacency matrix stored in pc
 net = igraph::graph_from_adjacency_matrix(pc, weighted = TRUE)
@@ -157,9 +158,11 @@ ggraph(lay) +
 
 ![Single cell cluster two-color correlation network](https://dl.dropboxusercontent.com/s/fa3v38ofifl51xo/corrNet_color.png?dl=0)
 
-_Hint: you can also visualize average cluster expression values or specificity scores of your genes on the same network_
+## Hints
 
-There are many other ways to plot networks in R, check igraph's own plotting functions, [ggnet2](https://briatte.github.io/ggnet/) and [networkD3](https://christophergandrud.github.io/networkD3/) which makes interactive widgets!
+* you can also visualize average gene-cluster expression values or specificity scores of your genes on the same network
+
+* There are many other ways to plot networks in R, check igraph's own plotting functions, [ggnet2](https://briatte.github.io/ggnet/) and [networkD3](https://christophergandrud.github.io/networkD3/) which makes interactive widgets!
 
 
 ## Questions or Corrections or Comments?
