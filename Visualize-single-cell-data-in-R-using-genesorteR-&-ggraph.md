@@ -1,6 +1,6 @@
-There are many ways to visualize single cell RNA-Seq and ATAC-Seq data. The most popular ones are 1) dimensionality reduction algorithms like [UMAP](https://umap-learn.readthedocs.io/en/latest/) and 2) as networks where similar cells are connected to each other. The latter approach is implemented in the [scanpy](https://scanpy.readthedocs.io/en/stable/) python package, which seems to default to using [ForceAtlas2](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0098679) network layout algorithm. 
+There are many ways to visualize single cell RNA-Seq and ATAC-Seq data. The most popular ones are 1) dimensionality reduction algorithms like [UMAP](https://umap-learn.readthedocs.io/en/latest/) and 2) as networks where similar cells are connected to each other. The latter approach is implemented in the [scanpy](https://scanpy.readthedocs.io/en/stable/) python package, which seems to default to using the [ForceAtlas2](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0098679) network layout algorithm. 
 
-In this tutorial, we will explore a somewhat different way to visualize the results of single cell data analysis. The main motivation is to produce somewhat less overwhelming, easier to interpret plots. Also, we would like to highlight the cell clustering results, since most downstream analyses focuses on the cell cluster level rather than on the single cell level.
+In this tutorial, we will explore a somewhat different way to visualize the results of single cell data analysis. The main motivation is to produce somewhat less overwhelming, easier to interpret plots. Also, we would like to highlight the single cell clustering results, since most downstream analyses focuses on the cell cluster level rather than on the single cell level.
 
 The main idea is to check the correlation between cell clusters. We can then "convert" a correlation matrix into a network representation of relationships between cell clusters. Once we have a network, we can use network layout algorithms to visualize the results.
 
@@ -15,14 +15,14 @@ We will use four main R packages:
 
 Please check the installation instructions for these packages on their websites.
 
-We will use example data for this tutorial, which you can download [from here](https://dl.dropboxusercontent.com/s/7n1w95quu36sfgc/pbmc3k_filtered_gene_bc_matrices.tar.gz). 
+We will use example data for this tutorial, which you can download [from here](https://dl.dropboxusercontent.com/s/7n1w95quu36sfgc/pbmc3k_filtered_gene_bc_matrices.tar.gz). Be sure to decompress the file before proceeding to Step One.
 
-If you have already your own data that you clustered with Seurat or any other method, you can proceed directly to Step Two.
+If you already have your own data that you clustered with Seurat or any other method, you can proceed directly to Step Two.
 
 
 # Step One: Cluster Cells
 
-First, we load the scRNA-Seq expression matrix in R and cluster it using Seurat. This part follows exactly the tutorial [here](https://satijalab.org/seurat/v3.1/pbmc3k_tutorial.html) (is a shorter version of it actually) up to the clustering part. 
+First, we load the raw scRNA-Seq expression matrix in R and cluster it using Seurat. This part follows exactly the tutorial [here](https://satijalab.org/seurat/v3.1/pbmc3k_tutorial.html) (is a shorter version of it actually) up to the clustering part. 
 
 ```R
 library(dplyr)
@@ -66,7 +66,7 @@ Seurat stores the normalized expression matrix at `pbmc@assays$RNA@data` as a sp
 
 # Step Two: Build Cell Cluster Correlation Network
 
-We start by running genesorteR's main function `sortGenes()`. This function combines the gene expression matrix and the cell clustering information to produce a specificity score for each gene in each cell cluster. This score expresses the expression level and uniqueness of the gene to this cluster. It is wicked fast even for large cell numbers!
+We start by running genesorteR's main function `sortGenes`. This function combines the gene expression matrix and the cell clustering information to produce a specificity score for each gene in each cell cluster. This score expresses the expression level and uniqueness of the gene to this cluster. It is wicked fast even for large cell numbers!
 
 ```R
 library(genesorteR)
@@ -101,7 +101,7 @@ The `plotCorrelationHeat()` function will produce a heatmap like the one below s
 
 # Step Three: Visualize the Correlation Network
 
-The matrix stored in `pc` is essentially a weighted [adjacency matrix](https://en.wikipedia.org/wiki/Adjacency_matrix), which defines a graph/network. We will need this as input to igraph and ggraph in Step Three.
+The matrix stored in `pc` is essentially a weighted [adjacency matrix](https://en.wikipedia.org/wiki/Adjacency_matrix), which defines a network. We will need this as input to igraph and ggraph in Step Three.
 
 We will convert `pc` into an igraph object, since ggraph understands igraph objects. Then we will use ggraph to layout and plot the network. ggraph works with [ggplot](https://ggplot2.tidyverse.org/)-like syntax.
 
@@ -110,7 +110,7 @@ library(igraph)
 library(ggraph)
 
 
-#creat an igraph network object from the weighted adjacency matrix stored in pc
+#create an igraph network object from the weighted adjacency matrix stored in pc
 net = igraph::graph_from_adjacency_matrix(pc, weighted = TRUE)
 
 #remove multiple edges (meaning keep only one connection between each two cell clusters)
