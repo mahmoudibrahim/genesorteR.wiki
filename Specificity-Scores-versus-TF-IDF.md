@@ -101,8 +101,6 @@ As you can see, those genes are quite relevant and can be considered markers. Ev
 
 * The Specificity Score is 1 if and only if a gene is expressed in all cells in the cell cluster of interest and in none of the other cells belonging to other cell types. It is 0 if and only if a gene is not expressed in any cell in the cell cluster of interest but is expressed in other cell cluster(s).
 
-* TF-IDF is 0 for a gene that is not exressed in any cell at all. Specificity Scores are not defined for those genes (because their overall frequency is zero), genesorteR excludes them from the get go before any calculation is done.
-
 
 ## Hints:
 
